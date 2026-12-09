@@ -26,6 +26,50 @@ class HeatTests(unittest.TestCase):
         self.config["dt"] = 0.1
         with self.assertRaises(ValueError):
             simulate(self.config)
+            
+    def test_invalid_config(self):
+        invalid_values = [
+            ("grid_size", 2),
+            ("grid_size", 4),
+            ("grid_size", 5.5),
+            ("grid_size", True),
+            ("steps", -1),
+            ("steps", 1.5),
+            ("steps", True),
+            ("alpha", 0),
+            ("alpha", True),
+            ("alpha", "0.1"),
+            ("alpha", float("nan")),
+            ("dx", 0),
+            ("dx", float("inf")),
+            ("dx", 1e-200),
+            ("dt", -0.01),
+            ("ambient_temperature", float("nan")),
+            ("hot_temperature", float("inf")),
+        ]
+
+        for key, value in invalid_values:
+            with self.subTest(key=key, value=value):
+                config = self.config.copy()
+                config[key] = value
+
+                with self.assertRaises(ValueError):
+                    simulate(config)
+
+    def test_missing_config_fields(self):
+        for key in self.config:
+            with self.subTest(key=key):
+                config = self.config.copy()
+                del config[key]
+
+                with self.assertRaises(ValueError):
+                    simulate(config)
+
+    def test_invalid_config_structure(self):
+        for config in ([], None, "invalid", 42):
+            with self.subTest(config=config):
+                with self.assertRaises(ValueError):
+                    simulate(config)
 
 
 if __name__ == "__main__":
