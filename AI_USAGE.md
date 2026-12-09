@@ -44,4 +44,70 @@ I verified the generated implementation locally on my Windows pc using Docker De
 
 ## Automated Review
 
-The independent automated review, including the tool, prompts, feedback and corresponding changes, will be documented in this section after the initial implementation is submitted as a pull request.
+## Automated Review
+
+**Tool:** ChatGPT, in a separate conversation from the initial implementation.
+
+**Review date:** December 9, 2026.
+
+The initial source code, Dockerfile, configuration file, dependencies, README and unit tests were provided for an independent review.
+
+### Review Prompt
+
+> Act as an independent software reviewer for a small scientific simulation application.
+>
+> Review the attached implementation of a 2D heat equation solver in Python, including the Dockerfile, configuration file, dependencies, README and unit tests.
+>
+> Evaluate numerical correctness, finite difference discretization, numerical stability, boundary and initial conditions, input validation, edge cases, code readability, maintainability, Docker configuration, reproducibility, documentation, usability and test coverage.
+>
+> Identify concrete issues rather than suggesting unnecessary complexity. For each issue, provide the affected file and function, the problem, its significance, severity and a proposed correction.
+>
+> Distinguish between actual bugs, potential problems and optional improvements. Do not rewrite the entire application.
+
+### Review Summary
+
+The reviewer confirmed that the finite difference discretization, stability condition and fixed boundary treatment were mathematically correct.
+
+All three original unit tests passed in the review environment, and the application generated both expected output files. However, the reviewer could not independently execute Docker.
+
+The review identified 17 findings, primarily related to input validation, error handling, test coverage, documentation and reproducibility.
+
+The reviewer recommended minor revisions without changing the underlying numerical algorithm.
+
+### Response to Review Findings
+
+| ID | Feedback | Decision |
+|---|---|---|
+| 1 | Non-finite values accepted | Added finite-value validation. |
+| 2 | Stability error lacks guidance | Added the calculated diffusion number and maximum suggested time step. |
+| 3 | Even grids have no unique center | Restricted grid sizes to odd integers. |
+| 4 | Missing integer validation | Added strict type and range checks for grid size and steps. |
+| 5 | Missing configuration fields | Added configuration structure and required-field validation. |
+| 6 | Unhandled CLI errors | Added concise error messages and nonzero exit codes. |
+| 7 | Arithmetic failures for extreme inputs | Added arithmetic error handling and diffusion number validation. |
+| 8 | Limited numerical comments | Added comments explaining the FTCS update and boundary treatment. |
+| 9 | Incomplete dependency pinning | Deferred full environment pinning; direct dependencies are already pinned. |
+| 10 | No bundled default input | Documented the mandatory input mount rather than bundling configuration data. |
+| 11 | Windows-only instructions | Added Linux/macOS Docker commands. |
+| 12 | Limited numerical documentation | Documented the FTCS method, assumptions and parameter restrictions. |
+| 13 | Limited numerical regression tests | Extended one-step testing and added a full-grid two-step test. |
+| 14 | Missing numerical property tests | Added initial-condition, uniform-temperature, bounds, minimum-grid and stability-limit tests. |
+| 15 | Missing invalid-input tests | Added configuration validation tests. |
+| 16 | Missing output tests | Added CSV and PNG generation tests. |
+| 17 | No automated repository checks | Added a GitHub Actions workflow for Docker builds, tests and simulation execution. |
+
+### Review Decisions
+
+The original numerical algorithm was retained because the review did not identify a defect in the discretization.
+
+Odd grid sizes were selected to preserve a unique geometrically centered heated point.
+
+Full transitive dependency and base-image pinning was deferred to keep the project scope small. This remains a possible reproducibility improvement.
+
+The review feedback was evaluated with further assistance from ChatGPT and addressed through separate commits. The changes were organized by functionality rather than applying every suggestion individually.
+
+### Additional AI Assistance
+
+After receiving the independent review, I provided the review findings to the original ChatGPT conversation and requested assistance with evaluating and organizing the proposed corrections into logical commits.
+
+ChatGPT helped prepare the validation changes, error handling, additional tests, updated documentation and CI workflow. The proposed changes were reviewed and tested locally before submission.
