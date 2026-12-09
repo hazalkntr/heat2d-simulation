@@ -1,0 +1,43 @@
+name: Docker Build and Tests
+
+on:
+  push:
+    branches:
+      - main
+      - feature
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t heat2d .
+
+      - name: Run unit tests
+        run: |
+          docker run --rm --entrypoint python heat2d \
+            -m unittest discover -s tests -v
+
+      - name: Run simulation
+        run: |
+          mkdir -p output
+
+          docker run --rm \
+            --mount "type=bind,source=$(pwd)/input,target=/input,readonly" \
+            --mount "type=bind,source=$(pwd)/output,target=/output" \
+            heat2d
+
+      - name: Verify output files
+        run: |
+          test -s output/temperature.csv
+          test -s output/temperature.png
