@@ -1,0 +1,9 @@
+{
+  "grid_size": 51,
+  "alpha": 0.1,
+  "dx": 0.1,
+  "dt": 0.01,
+  "steps": 100,
+  "ambient_temperature": 20.0,
+  "hot_temperature": 100.0
+}
