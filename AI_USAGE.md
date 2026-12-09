@@ -44,8 +44,6 @@ I verified the generated implementation locally on my Windows pc using Docker De
 
 ## Automated Review
 
-## Automated Review
-
 **Tool:** ChatGPT, in a separate conversation from the initial implementation.
 
 **Review date:** December 9, 2026.
