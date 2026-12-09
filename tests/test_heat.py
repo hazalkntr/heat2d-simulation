@@ -1,6 +1,10 @@
 import unittest
 import numpy as np
 from heat import simulate
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 class HeatTests(unittest.TestCase):
@@ -70,6 +74,38 @@ class HeatTests(unittest.TestCase):
             with self.subTest(config=config):
                 with self.assertRaises(ValueError):
                     simulate(config)
+       
+    def test_cli_errors(self):
+        script = Path(__file__).resolve().parents[1] / "heat.py"
+
+        with TemporaryDirectory() as directory:
+            directory = Path(directory)
+
+            malformed = directory / "malformed.json"
+            malformed.write_text("{invalid json", encoding="utf-8")
+
+            missing = directory / "missing.json"
+            invalid_config = directory / "invalid.json"
+            invalid_config.write_text("{}", encoding="utf-8")
+
+            for input_file in (malformed, missing, invalid_config):
+                with self.subTest(input_file=input_file):
+                    result = subprocess.run(
+                        [
+                            sys.executable,
+                            str(script),
+                            "--input",
+                            str(input_file),
+                            "--output",
+                            str(directory / "output"),
+                        ],
+                        capture_output=True,
+                        text=True,
+                    )
+
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Error:", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":

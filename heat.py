@@ -111,10 +111,17 @@ def main():
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    with args.input.open(encoding="utf-8") as file:
-        config = json.load(file)
-    temperature = simulate(config)
-    save_results(temperature, args.output)
+
+    try:
+        with args.input.open(encoding="utf-8") as file:
+            config = json.load(file)
+
+        temperature = simulate(config)
+        save_results(temperature, args.output)
+
+    except (OSError, ValueError) as exc:
+        parser.exit(1, f"Error: {exc}\n")
+
     print(f"Results saved to {args.output}")
     print(f"Maximum temperature: {temperature.max():.4f} °C")
 
