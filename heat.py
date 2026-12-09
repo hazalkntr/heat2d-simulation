@@ -63,6 +63,7 @@ def simulate(config):
         raise ValueError("alpha, dx and dt must be positive")
 
     try:
+        # Diffusion number for a uniform square grid.
         r = alpha * dt / dx**2
     except (ZeroDivisionError, OverflowError) as exc:
         raise ValueError(
@@ -82,7 +83,10 @@ def simulate(config):
     temperature = np.full((n, n), ambient, dtype=float)
     temperature[n // 2, n // 2] = hot
 
+    # Explicit FTCS update using the five-point Laplacian.
+    # Only interior points are updated; boundaries remain fixed.
     for _ in range(steps):
+        # Use temperatures from the previous time step.
         previous = temperature.copy()
         temperature[1:-1, 1:-1] = previous[1:-1, 1:-1] + r * (
             previous[2:, 1:-1] + previous[:-2, 1:-1]
